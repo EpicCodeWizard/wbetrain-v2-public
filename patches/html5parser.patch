@@ -1,0 +1,75 @@
+diff --git a/dist/html5parser.cjs.js b/dist/html5parser.cjs.js
+index f03c0ab3939cb26d9f65fba734e597ccbf74fc51..2b77f2ad7fb9cd25835f4c6e2f6c70a48d79078c 100644
+--- a/dist/html5parser.cjs.js
++++ b/dist/html5parser.cjs.js
+@@ -524,17 +524,21 @@ function getPosition(ranges, offset) {
+  * @desc walk.ts
+  */
+ function visit(node, parent, index, options) {
+-    options.enter && options.enter(node, parent, index);
++    const enterResult = options.enter && options.enter(node, parent, index);
++    if (enterResult !== undefined) return enterResult;
+     if (node.type === exports.SyntaxKind.Tag && Array.isArray(node.body)) {
+         for (var i = 0; i < node.body.length; i++) {
+-            visit(node.body[i], node, i, options);
++            const result = visit(node.body[i], node, i, options);
++            if (result !== undefined) return result;
+         }
+     }
+-    options.leave && options.leave(node, parent, index);
++    const leaveResult = options.leave && options.leave(node, parent, index);
++    if (leaveResult !== undefined) return leaveResult;
+ }
+ function walk(ast, options) {
+     for (var i = 0; i < ast.length; i++) {
+-        visit(ast[i], void 0, i, options);
++        const result = visit(ast[i], void 0, i, options);
++        if (result !== undefined) return result;
+     }
+ }
+ 
+diff --git a/dist/html5parser.es.js b/dist/html5parser.es.js
+index bcef0b80497ad443df1582b58bf33c54911f6236..1a1b2f40a400c7618e29d51bd1febcfa45feea69 100644
+--- a/dist/html5parser.es.js
++++ b/dist/html5parser.es.js
+@@ -520,17 +520,21 @@ function getPosition(ranges, offset) {
+  * @desc walk.ts
+  */
+ function visit(node, parent, index, options) {
+-    options.enter && options.enter(node, parent, index);
++    const enterResult = options.enter && options.enter(node, parent, index);
++    if (enterResult !== undefined) return enterResult;
+     if (node.type === SyntaxKind.Tag && Array.isArray(node.body)) {
+         for (var i = 0; i < node.body.length; i++) {
+-            visit(node.body[i], node, i, options);
++            const result = visit(node.body[i], node, i, options);
++            if (result !== undefined) return result;
+         }
+     }
+-    options.leave && options.leave(node, parent, index);
++    const leaveResult = options.leave && options.leave(node, parent, index);
++    if (leaveResult !== undefined) return leaveResult;
+ }
+ function walk(ast, options) {
+     for (var i = 0; i < ast.length; i++) {
+-        visit(ast[i], void 0, i, options);
++        const result = visit(ast[i], void 0, i, options);
++        if (result !== undefined) return result;
+     }
+ }
+ 
+diff --git a/dist/walk.d.ts b/dist/walk.d.ts
+index 478c5f832242a8eb1b4edc8613b98f9e406fe650..466cd0ec8f139011258f21e1c8aaf5e03aa2ed0f 100644
+--- a/dist/walk.d.ts
++++ b/dist/walk.d.ts
+@@ -9,7 +9,7 @@
+  */
+ import { INode } from './types';
+ export interface WalkOptions {
+-    enter?(node: INode, parent: INode | undefined, index: number): void;
+-    leave?(node: INode, parent: INode | undefined, index: number): void;
++    enter?(node: INode, parent: INode | undefined, index: number): any | undefined;
++    leave?(node: INode, parent: INode | undefined, index: number): any | undefined;
+ }
+-export declare function walk(ast: INode[], options: WalkOptions): void;
++export declare function walk(ast: INode[], options: WalkOptions): any | undefined;
